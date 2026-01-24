@@ -1,56 +1,45 @@
 """
-Logging setup module.
-Configures logging for the application.
+Logging configuration for the project.
 """
 
-import logging
-import logging.handlers
-import os
-from typing import Optional
+import sys
+from pathlib import Path
+from loguru import logger
+from src.utils.config import settings
 
 
-def setup_logging(
-    log_level: str = "INFO",
-    log_file: Optional[str] = None,
-    log_format: Optional[str] = None
-) -> None:
-    """Setup logging configuration"""
+def setup_logger(name: str = "supply_chain") -> logger:
+    """
+    Setup logger with file and console handlers.
     
-    if log_format is None:
-        log_format = (
-            '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-        )
-    
-    # Create logger
-    logger = logging.getLogger()
-    logger.setLevel(getattr(logging, log_level.upper()))
+    Args:
+        name: Logger name
+        
+    Returns:
+        Configured logger instance
+    """
+    # Remove default handler
+    logger.remove()
     
     # Console handler
-    console_handler = logging.StreamHandler()
-    console_handler.setLevel(getattr(logging, log_level.upper()))
-    
-    formatter = logging.Formatter(log_format)
-    console_handler.setFormatter(formatter)
-    
-    logger.addHandler(console_handler)
+    logger.add(
+        sys.stdout,
+        format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan> - <level>{message}</level>",
+        level="INFO"
+    )
     
     # File handler
-    if log_file:
-        os.makedirs(os.path.dirname(log_file), exist_ok=True)
-        
-        file_handler = logging.handlers.RotatingFileHandler(
-            log_file,
-            maxBytes=10485760,  # 10MB
-            backupCount=5
-        )
-        file_handler.setLevel(getattr(logging, log_level.upper()))
-        file_handler.setFormatter(formatter)
-        
-        logger.addHandler(file_handler)
+    log_file = settings.LOGS_DIR / f"{name}.log"
+    logger.add(
+        log_file,
+        format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
+        level="DEBUG",
+        rotation="10 MB",
+        retention="1 week"
+    )
     
-    logger.info(f"Logging setup completed - level: {log_level}")
+    return logger
 
 
-def get_logger(name: str) -> logging.Logger:
-    """Get logger instance"""
-    return logging.getLogger(name)
+# Global logger instance
+log = setup_logger()
