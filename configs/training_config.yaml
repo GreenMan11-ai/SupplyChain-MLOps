@@ -1,0 +1,31 @@
+# Training Configuration
+training_config:
+  data_split:
+    train_ratio: 0.7
+    val_ratio: 0.15
+    test_ratio: 0.15
+    shuffle: false  # Keep temporal order for time series
+
+  training_params:
+    batch_size: 32
+    epochs: 100
+    early_stopping_patience: 10
+    learning_rate: 0.001
+    optimizer: "adam"
+
+  validation:
+    metrics: ["mse", "rmse", "mae", "mape", "r2"]
+    cross_validation_folds: 5
+    
+  hyperparameter_tuning:
+    method: "optuna"
+    n_trials: 100
+    timeout: 3600
+    sampler: "tpe"
+    pruner: "median"
+
+  logging:
+    log_level: "INFO"
+    log_file: "logs/training.log"
+    mlflow_tracking_uri: "http://localhost:5000"
+    mlflow_experiment_name: "supply_chain_models"

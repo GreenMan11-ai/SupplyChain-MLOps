@@ -1,0 +1,55 @@
+# Model Configuration
+model_config:
+  demand_forecasting:
+    type: "ensemble"
+    models:
+      - name: "lstm"
+        lookback: 30
+        hidden_units: 64
+        dropout: 0.2
+      - name: "xgboost"
+        n_estimators: 100
+        max_depth: 7
+        learning_rate: 0.1
+      - name: "prophet"
+        interval_width: 0.95
+        changepoint_prior_scale: 0.05
+    ensemble_method: "weighted_average"
+    weights: [0.3, 0.4, 0.3]
+
+  inventory_optimization:
+    type: "rl"
+    algorithm: "DQN"
+    state_space_size: 100
+    action_space_size: 10
+    learning_rate: 0.001
+    gamma: 0.99
+
+  anomaly_detection:
+    type: "isolation_forest"
+    contamination: 0.05
+    n_estimators: 100
+    random_state: 42
+
+# Data Configuration
+data_config:
+  sources:
+    - type: "postgresql"
+      host: "localhost"
+      port: 5432
+      database: "supply_chain"
+    - type: "s3"
+      bucket: "supply-chain-data"
+      region: "us-east-1"
+
+  preprocessing:
+    handle_missing: "mean"
+    outlier_detection: "zscore"
+    outlier_threshold: 3.0
+    normalization: "standard"
+
+  features:
+    lag_features: [1, 7, 30]
+    rolling_windows: [7, 14, 30]
+    temporal: true
+    seasonal_decomposition: true

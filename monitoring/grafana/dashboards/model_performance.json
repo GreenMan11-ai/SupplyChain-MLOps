@@ -1,0 +1,31 @@
+{
+  "dashboard": {
+    "title": "Supply Chain Model Performance",
+    "panels": [
+      {
+        "title": "Prediction Accuracy",
+        "targets": [
+          {
+            "expr": "model_accuracy"
+          }
+        ]
+      },
+      {
+        "title": "Prediction Latency",
+        "targets": [
+          {
+            "expr": "prediction_latency_seconds"
+          }
+        ]
+      },
+      {
+        "title": "Data Drift Detection",
+        "targets": [
+          {
+            "expr": "data_drift_detected"
+          }
+        ]
+      }
+    ]
+  }
+}
